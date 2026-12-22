@@ -39,3 +39,10 @@
 - 标准方法：此前 AI 需判断何时手动传 `provider='cloud'`（14 天内手动 90 次，占搜索 36.7%）
 - 新方法：服务端默认云端优先（Devin→Exa→DeepSeek→Brave 列表序），未命中自动回退本地；`provider` 参数保留但与默认一致
 - 结论：常规搜索不再需要任何 provider 干预；唯一切本地的信号是显式传 `engines`。旧 findings（如 2026-10-26 中文短查询跑偏切 cloud）的 SOP 已并入默认行为，无需再手动切
+
+## 2026-11-22 B 站结果实际带文字简介；web_search_answer 可传 engines="bilibili"
+- 状态：已确认（当日实测，用户同意并入正文）
+- 场景：搜 B 站视频（查询 `deepseek harness`，engines="bilibili"）
+- 标准方法：SKILL.md 第六节原表述「B 站结果没有文字摘要，标题 + 作者/发布时间是主要判断依据」→ 结果：与实际不符，10 条结果中 8 条视频带简介文字（视频描述）
+- 新方法：`web_search_answer(query, engines="bilibili", prompt=..., fetchCount=2)` → 结果：正常返回综合回答；抓取的视频页除简介全文外还解析出相关推荐视频列表（带 UP 主）。两个工具的抓取链路（src/fetch/fetch-source.ts）均内置 SPA/WAF 自动降级浏览器渲染
+- 结论：第六节已改为四入口并修正摘要描述。另注：`web_research` 不支持定向 B 站——无 engines 参数，内部查询改写的 categories 白名单仅 general/it/science/news（src/research/pipeline.ts）

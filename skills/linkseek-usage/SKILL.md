@@ -114,15 +114,16 @@ linkseek 默认**云端商业引擎优先**（Devin/Exa、DeepSeek、Brave 等�
 
 ### B 站视频搜索（v0.4.0+）
 
-三个入口，按需求选：
+四个入口，按需求选：
 
 | 需求 | 入口 |
 |---|---|
-| 只搜 B 站（最常用） | `web_search(query, engines="bilibili")`，结果带「作者: UP 主 ｜ 发布: 日期」行 |
+| 只搜 B 站（最常用） | `web_search(query, engines="bilibili")`，结果带视频简介 +「作者: UP 主 ｜ 发布: 日期」行 |
 | 限定一周内发布的视频 | 在上者基础上加 `timeRange="week"`（week 仅视频类引擎支持） |
 | 泛视频检索（不限 B 站） | `web_search(query, categories="videos")`，聚合所有已启用的视频类引擎 |
+| 要 AI 综合分析 B 站内容 | `web_search_answer(query, engines="bilibili", prompt=..., fetchCount=2-3)`，比纯 `web_search` 多一层视频页抓取，能拿到简介全文、相关推荐视频等页面信息 |
 
-适用场景：查教程 / 评测 / 演示类内容，或需要发布时间与 UP 主信息辅助判断时。注意两点：B 站结果没有文字摘要，标题 + 作者/发布时间是主要判断依据；要视频页面内容时对结果 URL 用 `web_fetch` 抓取（SPA 页面抓不到正文就换 `web_fetch_render`）。
+适用场景：查教程 / 评测 / 演示类内容，或需要发布时间与 UP 主信息辅助判断时。注意：简介通常较短，标题 + 简介 + 作者/发布时间一起判断；`web_search_and_fetch` / `web_search_answer` 的抓取链路已内置 SPA/WAF 自动降级浏览器渲染，可直接抓视频页；单独 `web_fetch` 抓视频页抓不到正文就换 `web_fetch_render`。`web_research` 不支持定向 B 站（无 `engines` 参数，内部也不走 videos 分类）。
 
 ## 七、已知边界
 
